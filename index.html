@@ -112,22 +112,48 @@
       const isInApp =
         /kakaotalk|naver|instagram|fban|fbav|line|band|daumapps|everytimeapp/.test(ua);
 
+      const params = new URLSearchParams(window.location.search);
+      const isFallbackStep = params.get("fallback") === "1";
+
       if (isAndroid) {
         if (isInApp) {
-          const intentUrl =
-            "intent://" +
-            urlWithoutScheme +
-            "#Intent;scheme=" +
-            scheme +
-            ";package=com.android.chrome;S.browser_fallback_url=" +
-            encodeURIComponent(fullUrl) +
-            ";end";
-          location.href = intentUrl;
+          if (!isFallbackStep) {
+            // 1단계: 크롬 우선 실행, 크롬이 없으면 현재 페이지(?fallback=1)로 자동 전환
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("fallback", "1");
+
+            const chromeIntentUrl =
+              "intent://" +
+              urlWithoutScheme +
+              "#Intent;scheme=" +
+              scheme +
+              ";package=com.android.chrome;S.browser_fallback_url=" +
+              encodeURIComponent(nextUrl.toString()) +
+              ";end";
+            location.href = chromeIntentUrl;
+          } else {
+            // 2단계: 크롬이 없는 경우 기본 브라우저(삼성 인터넷 등)로 실행
+            if (isKakao) {
+              location.href =
+                "kakaotalk://web/openExternal?url=" + encodeURIComponent(fullUrl);
+            } else {
+              const defaultBrowserIntentUrl =
+                "intent://" +
+                urlWithoutScheme +
+                "#Intent;scheme=" +
+                scheme +
+                ";action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=" +
+                encodeURIComponent(fullUrl) +
+                ";end";
+              location.href = defaultBrowserIntentUrl;
+            }
+          }
         } else {
           location.replace(fullUrl);
         }
       } else if (isIOS) {
         if (isKakao) {
+          // 아이폰 카카오톡: 기본 브라우저(사파리)로 외부 실행
           location.href =
             "kakaotalk://web/openExternal?url=" + encodeURIComponent(fullUrl);
         } else {
