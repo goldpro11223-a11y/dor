@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- 카카오톡/SNS 공유용 설정 (dor.jpeg 자동 반영 완료) -->
+  <title>DR</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="DR" />
+  <meta property="og:description" content="클릭하시면 공식 페이지로 이동합니다." />
+  <meta property="og:image" content="https://goldpro11223-a11y.github.io/dor/dor.jpeg" />
+
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: #f8f9fa;
+      color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .box {
+      background: #fff;
+      padding: 36px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      max-width: 360px;
+      width: 100%;
+    }
+    .logo {
+      width: 140px;
+      height: auto;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #1a1a1a;
+    }
+    p {
+      font-size: 14px;
+      color: #666;
+      margin: 0 0 24px;
+      line-height: 1.5;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 0;
+      background-color: #d4af37;
+      background: linear-gradient(135deg, #e5c053, #b8860b);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      box-sizing: border-box;
+      box-shadow: 0 2px 8px rgba(184, 134, 11, 0.2);
+      transition: opacity 0.2s;
+    }
+    .btn:active {
+      opacity: 0.9;
+    }
+    .loading-dots {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <img src="dor.jpeg" alt="DR" class="logo" />
+    <h1>페이지로 이동 중입니다</h1>
+    <p>잠시만 기다려 주세요.<br />자동으로 열리지 않으면 아래 버튼을 눌러주세요.</p>
+    <a id="fallbackBtn" class="btn" href="#">바로 이동하기</a>
+    <div class="loading-dots">연결 중...</div>
+  </div>
+
+  <script>
+    // =======================================================
+    // 아래 "https://dor-to1561.com" 부분만 실제 이동할 주소로 바꾸세요.
+    // =======================================================
+    const TARGET_URL = "https://https://dor-to1561.com";
+
+    (function () {
+      const fullUrl = /^https?:\/\//i.test(TARGET_URL)
+        ? TARGET_URL
+        : "https://" + TARGET_URL;
+
+      const isHttps = fullUrl.toLowerCase().startsWith("https://");
+      const scheme = isHttps ? "https" : "http";
+      const urlWithoutScheme = fullUrl.replace(/^https?:\/\//i, "");
+
+      const fallbackBtn = document.getElementById("fallbackBtn");
+      if (fallbackBtn) {
+        fallbackBtn.href = fullUrl;
+      }
+
+      const ua = navigator.userAgent.toLowerCase();
+      const isAndroid = /android/.test(ua);
+      const isIOS = /iphone|ipad|ipod/.test(ua);
+      const isKakao = /kakaotalk/.test(ua);
+      const isInApp =
+        /kakaotalk|naver|instagram|fban|fbav|line|band|daumapps|everytimeapp/.test(ua);
+
+      if (isAndroid) {
+        if (isInApp) {
+          const intentUrl =
+            "intent://" +
+            urlWithoutScheme +
+            "#Intent;scheme=" +
+            scheme +
+            ";package=com.android.chrome;S.browser_fallback_url=" +
+            encodeURIComponent(fullUrl) +
+            ";end";
+          location.href = intentUrl;
+        } else {
+          location.replace(fullUrl);
+        }
+      } else if (isIOS) {
+        if (isKakao) {
+          location.href =
+            "kakaotalk://web/openExternal?url=" + encodeURIComponent(fullUrl);
+        } else {
+          location.replace(fullUrl);
+        }
+      } else {
+        location.replace(fullUrl);
+      }
+    })();
+  </script>
+</body>
+</html>
